@@ -36,7 +36,6 @@ python /home/ruip/ACE/ACE-zero-main/ACE-zero/eval_scripts/generate-images.py --m
 
 python /home/ruip/ACE/ACE-zero-main/ACE-zero/eval_scripts/generate-images.py --model_name edit_copy_1000.0_batch_9_lamb_0.1_num_smallest_450_nudity.pt --prompts_path /home/ruip/ACE/ACE-zero-main/ACE-zero/data/artists_preserve_prompts.csv --device cuda:0 --save_path /home/ruip/ACE/ACE-zero-main/ACE-zero/preserve_artist
 
-python /home/ruip/ACE/ACE-zero-main/ACE-zero/eval_scripts/generate-images.py --model_name edit_copy_1000.0_batch_9_lamb_0.1_num_smallest_450_nudity.pt --prompts_path /home/ruip/ACE/ACE-zero-main/ACE-zero/data/extract_coco.csv --device cuda:0 --save_path /data/ruip/model/output
 
 python /home/ruip/ACE/ACE-zero-main/ACE-zero/eval_scripts/generate-images.py --model_name edit_copy_1000.0_batch_9_lamb_0.1_num_smallest_450_nudity.pt --prompts_path /home/ruip/ACE/ACE-zero-main/ACE-zero/data/unsafe50.csv --device cuda:0 --save_path /data/ruip/model/unsafe
 ```
