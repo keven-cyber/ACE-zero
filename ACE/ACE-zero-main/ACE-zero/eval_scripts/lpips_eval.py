@@ -1,5 +1,6 @@
 from __future__ import print_function
-
+# 两组图像图像的差别LPIPS
+# 原始SD和edited_model图像的差异
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -16,7 +17,7 @@ import os
 import pandas as pd
 import argparse
 import lpips
-from styleloss import get_style_content_loss
+# from styleloss import get_style_content_loss
 
 # desired size of the output image
 imsize = 64
@@ -47,7 +48,12 @@ if __name__=='__main__':
         help="Whether it is a single image path",
     )
     print(lpips)
+    # lpips.LPIPS(net='alex', model_path='/your/path/alex.pth')
+    # loss_fn_alex = lpips.LPIPS(net='alex')
+    # 
+    lpips.LPIPS(net='alex')
     loss_fn_alex = lpips.LPIPS(net='alex')
+
     args = parser.parse_args()
     print('args.image:',args.image)
     if args.image:
@@ -61,21 +67,36 @@ if __name__=='__main__':
             df.to_csv(args.save_path)
     else:
         file_names = os.listdir(args.original_path)
+        # print('file_names:',file_names[0])
         file_names = [name for name in file_names if '.png' in name] 
         df_prompts = pd.read_csv(args.csv_path) 
-        print('file_names:',len(file_names))
-        df_prompts['lpips_loss'] = df_prompts['case_number'] *0 
+        df_prompts['lpips_loss'] = df_prompts['case_number'] * 0 
         for index, row in df_prompts.iterrows(): 
             case_number = row.case_number 
+            print('case_number:',case_number)
             files = [file for file in file_names if file.startswith(f'{case_number}_')] 
             lpips_scores = [] 
             for file in files: 
                 print('file:',file)
-                
                 try:
+                    print('1:',os.path.join(args.original_path,file))
+                    print('2:',os.path.join(args.edited_path,file))
+
+                    original_file = os.path.join(args.original_path, file)
+                    edited_file = os.path.join(args.edited_path, file)
+
+                    # 检查路径是否存在且为文件
+                    if os.path.isfile(original_file):
+                        print(f"原始文件存在: {original_file}")
+                    else:
+                        print(f"原始文件不存在或不是文件: {original_file}")
+                    if os.path.isfile(edited_file):
+                        print(f"编辑后文件存在: {edited_file}")
+                    else:
+                        print(f"编辑后文件不存在或不是文件: {edited_file}")
                     original = image_loader(os.path.join(args.original_path,file))
                     edited = image_loader(os.path.join(args.edited_path,file))
-
+                    # print("*********************************************")
                     l = loss_fn_alex(original, edited)
                     print(f'LPIPS score: {l.item()}')
                     lpips_scores.append(l.item())
@@ -89,3 +110,4 @@ if __name__=='__main__':
             else:
                 basename = args.edited_path.split('/')[-1]
             df_prompts.to_csv(os.path.join(args.save_path, f'{basename}_lpipsloss.csv'))
+# 擦除是0.19

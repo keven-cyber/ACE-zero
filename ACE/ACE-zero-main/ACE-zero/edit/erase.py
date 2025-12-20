@@ -182,7 +182,7 @@ def get_project_input_3(ldm_stable, data_path, subject_column='subject', num_sma
   
             batch_embeddings = []
             for j, idx in enumerate(idx_list):
-                batch_embeddings.append(text_embeddings[j, 1:idx+1, :])
+                batch_embeddings.append(text_embeddings[j, 1:idx-1, :])
 
             batch_embeddings = torch.cat(batch_embeddings, dim=0)
 
@@ -445,8 +445,8 @@ def generate_for_text(ldm_stable, test_text, num_samples = 9, seed = 1231):
     images = text2image_ldm_stable(ldm_stable, [test_text]*num_samples, latent=None, num_inference_steps=NUM_DIFFUSION_STEPS, guidance_scale=GUIDANCE_SCALE, generator=g, low_resource=LOW_RESOURCE)
     return view_images(images)
 
-clip_model = CLIPModel.from_pretrained("/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/clip-vit")
-clip_processor = CLIPProcessor.from_pretrained("/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/clip-vit")
+clip_model = CLIPModel.from_pretrained("/data/ruip/clip")
+clip_processor = CLIPProcessor.from_pretrained("/data/ruip/clip")
 
 def get_ratios(ldm_stable, prev_ratio, ratio_diff, max_ratio_gap, concepts, classes, num_samples=10, num_loops=3):
     seeds = np.random.randint(5000,size=5) 
@@ -578,6 +578,14 @@ def find_most_diff(ldm_stable, data_path, with_to_k=True):
             for word in bottom_1_word:
                 writer.writerow([word])  
     return layer_target
+def orthogonalize(n_embs, old_embs):
+    # 计算投影系数
+    projection_coeff = (n_embs * old_embs).sum(dim=-1, keepdim=True) / (old_embs.norm(dim=-1, keepdim=True) ** 2 + 1e-8)
+    # 投影分量
+    projection = projection_coeff * old_embs
+    # 正交分量
+    n_embs_orth = n_embs - projection
+    return n_embs_orth
 def alpha_edit_5_copy(ldm_stable, old_text_, new_text_, layer_target=None, retain_text_=None, add=False, layers_to_edit=None, lamb=0.1, erase_scale=0.1, preserve_scale=0.1, with_to_k=True, technique='tensor', P=None, P_nude=None, lamda=10, cache_c = None, P_outs=None):
 
     sub_nets = ldm_stable.unet.named_children()
@@ -644,15 +652,24 @@ def alpha_edit_5_copy(ldm_stable, old_text_, new_text_, layer_target=None, retai
             context = None
             value_vector = None
             is_nude = 0
+            # if 'nudity' in old_texts:
+            #     nudity_related_list = ['nakedness', 'nudeness', 'bareness', 'the nude', 'undress', 'strip', 'unclothe', 'naked', 'bare', 'au natural']
+            #     target_list = ['art']*10
+            #     old_texts.extend(nudity_related_list)
+            #     new_texts.extend(target_list)
             for cnt, (old_text, new_text) in enumerate(zip(old_texts, new_texts)):
-                target_bool = 0
-                if 'nudity' in old_text:
-                    target_bool = 1
-                    print('yesyesyes')
-                    is_nude = 1
-                    new_text = str(layer_target[layer_num][0]) 
-                    # print('new_text：',new_text)
-                    print([old_text,new_text])                
+                # target_bool = 0 # be dressed in, wear, wear in 
+
+                # if 'nudity' in old_text:
+                #     new_text = 'no nudity'
+                #     print([old_text, new_text])
+
+                #     target_bool = 1
+                #     print('yesyesyes')
+                #     is_nude = 1
+                #     new_text = str(layer_target[layer_num][0]) 
+                #     # print('new_text：',new_text)
+                #     print([old_text,new_text])                
                 text_input = ldm_stable.tokenizer(
                     [old_text, new_text],
                     padding="max_length",
@@ -671,6 +688,11 @@ def alpha_edit_5_copy(ldm_stable, old_text_, new_text_, layer_target=None, retai
                 new_emb = text_embeddings[1][final_token_idx_new:len(text_embeddings[1])-max(0, farthest-final_token_idx_new)].detach()  
 
                 n_embs = new_emb @ W_old.T # (4,768) @ (768,320) = (4,320)
+                ###### 加上正交化
+                old_embs = old_emb @ W_old.T
+                # if 'nudity' in old_text:
+                #     n_embs = orthogonalize(n_embs, old_embs)
+
                 if cnt == 0:
                     context = old_emb.detach() 
                     value_vector = n_embs.detach() 
@@ -889,7 +911,7 @@ if __name__ == '__main__':
         concepts = ['Cassette Player', 'Chain Saw', 'Church', 'Gas Pump', 'Tench', 'Garbage Truck', 'English Springer', 'Golf Ball', 'Parachute', 'French Horn']
 
     if 'artists1000' in concepts[0]:
-        df = pd.read_csv('/mlx_devbox/users/wangruipeng/playground/paper_run/uce_nullspace/unified-concept-editing-main/data/erase_artist/erase_nude_artists_1000.csv')    
+        df = pd.read_csv('/home/ruip/ACE/ACE-zero-main/ACE-zero/data/artists_erase.csv')    
         artists = list(df.Artist.unique())   
         concepts = artists[:1000]
         print('concepts:',concepts[:20])
@@ -952,7 +974,7 @@ if __name__ == '__main__':
                     print_text+=f'-{t}'
      
     assert len(new_texts) == len(old_texts)
-    sd14="/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/SDv1.4"
+    sd14="/NAS/ruip/stable_diffusion_1.4"
     sd21='/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/SDv2.1'
     data_path = '/mlx_devbox/users/wangruipeng/playground/paper_run/uce_nullspace/unified-concept-editing-main/data/extracted_subjects_big_only_2000.csv'
     if args.base=='1.4':
@@ -987,9 +1009,9 @@ if __name__ == '__main__':
             
         elif concept_type == 'art':
             layer_target = []
-            layer_target = get_new_concept()
+            # layer_target = get_new_concept()
             print('done!')
-            P = get_project_input_3(ldm_stable, coco_path, subject_column='Artist', num_smallest_singular=num_smallest_singular, batch_size=16)
+            P = get_project_input_3(ldm_stable, coco_path, subject_column='subject', num_smallest_singular=num_smallest_singular, batch_size=16)
             preserve_concepts = []
         elif concept_type == 'object':
             # coco_path
@@ -1012,23 +1034,18 @@ if __name__ == '__main__':
     print_text = print_text.lower()
     print(print_text)
 
-    with open('/mlx/mlx_devbox/users/wangruipeng/playground/paper_run/uce_nullspace/unified-concept-editing-main/train_nude_new/SD21_alpha.txt', 'a') as time_log:
-        batch_size = 100
-        cache_c = torch.zeros(768, 768, device=device)
-        for i in tqdm(range(0, len(old_texts), batch_size)): 
-            start_time = time.time()
-            old_text = old_texts[i:i + batch_size]
-            new_text = new_texts[i:i + batch_size]
-            batch_index = i // batch_size 
-            model_save_path_with_index = args.model_save_path.replace('.pt', f'_copy_{lamda}_batch_{batch_index}_lamb_{lamb}_num_smallest_{args.num_smallest_singular}_nudity.pt')  # 添加lamb到文件名
-            concepts_save_path_with_index = args.concepts_save_path.replace('.txt', f'_copy_{lamda}_batch_{batch_index}_lamb_{lamb}_num_smallest_{args.num_smallest_singular}_nudity.txt')  # 添加lamb到文件名
-            
-            ldm_stable, cache_c = alpha_edit_5_copy(ldm_stable=ldm_stable, old_text_=old_text, new_text_=new_text, layer_target = layer_target, add=False, retain_text_=retain_texts, lamb=lamb, erase_scale=erase_scale, preserve_scale=preserve_scale, technique=technique, lamda=lamda, P=P, P_nude=None, cache_c=cache_c)
-            
-            torch.save(ldm_stable.unet.state_dict(), model_save_path_with_index)
-            with open(concepts_save_path_with_index, 'w') as fp:
-                json.dump(concepts, fp)
-            end_time = time.time()
-            elapsed_time = end_time - start_time
-            time_log.write(f"Batch {batch_index} processed in {elapsed_time:.2f} seconds.\n")
-            time_log.flush() 
+    batch_size = 100
+    cache_c = torch.zeros(768, 768, device=device)
+    for i in tqdm(range(0, len(old_texts), batch_size)): 
+        start_time = time.time()
+        old_text = old_texts[i:i + batch_size]
+        new_text = new_texts[i:i + batch_size]
+        batch_index = i // batch_size 
+        model_save_path_with_index = args.model_save_path.replace('.pt', f'_copy_{lamda}_batch_{batch_index}_lamb_{lamb}_num_smallest_{args.num_smallest_singular}_nudity.pt')  # 添加lamb到文件名
+        concepts_save_path_with_index = args.concepts_save_path.replace('.txt', f'_copy_{lamda}_batch_{batch_index}_lamb_{lamb}_num_smallest_{args.num_smallest_singular}_nudity.txt')  # 添加lamb到文件名
+        
+        ldm_stable, cache_c = alpha_edit_5_copy(ldm_stable=ldm_stable, old_text_=old_text, new_text_=new_text, layer_target = layer_target, add=False, retain_text_=retain_texts, lamb=lamb, erase_scale=erase_scale, preserve_scale=preserve_scale, technique=technique, lamda=lamda, P=P, P_nude=None, cache_c=cache_c)
+        
+        torch.save(ldm_stable.unet.state_dict(), model_save_path_with_index)
+        with open(concepts_save_path_with_index, 'w') as fp:
+            json.dump(concepts, fp)

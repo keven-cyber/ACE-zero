@@ -1,3 +1,4 @@
+# 
 from transformers import CLIPTextModel, CLIPTokenizer
 from diffusers import AutoencoderKL, UNet2DConditionModel, PNDMScheduler
 from diffusers import LMSDiscreteScheduler
@@ -13,7 +14,7 @@ def generate_images(model_name, prompts_path, save_path, device='cuda:0', guidan
     # 1. Load the autoencoder model which will be used to decode the latents into image space.
     
     if base == '1.4':
-        model_version = "/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/SDv1.4"
+        model_version = "/NAS/ruip/stable_diffusion_1.4"
     elif base == '2.1':
         model_version = '/mnt/bn/intern-disk/mlx/users/wrp/ecu-nullspace/SDv2.1'
     else:
@@ -23,13 +24,13 @@ def generate_images(model_name, prompts_path, save_path, device='cuda:0', guidan
     # 2. Load the tokenizer and text encoder to tokenize and encode the text.
     tokenizer = CLIPTokenizer.from_pretrained(model_version, subfolder="tokenizer")
     text_encoder = CLIPTextModel.from_pretrained(model_version, subfolder="text_encoder")
-
+    # Unet权重
     # 3. The UNet model for generating the latents.
 #     name = 'compvis-word_VanGogh-method_xattn-sg_3-ng_1-iter_1000-lr_1e-05'
     unet = UNet2DConditionModel.from_pretrained(model_version, subfolder="unet")
     if model_name != 'original':
         print("yes")
-        model_path = f'/mnt/bn/intern-disk/mlx/users/wrp/uce_nullspace/model_save/art_erase/rich_paper/nudity/single_output/{model_name}'
+        model_path = f'/data/ruip/model/{model_name}'
         unet.load_state_dict(torch.load(model_path, map_location=device))
     scheduler = LMSDiscreteScheduler(beta_start=0.00085, beta_end=0.012, beta_schedule="scaled_linear", num_train_timesteps=1000)
     print("init done")
@@ -127,7 +128,6 @@ def generate_images(model_name, prompts_path, save_path, device='cuda:0', guidan
         pil_images = [Image.fromarray(image) for image in images]
         for num, im in enumerate(pil_images):
             im.save(f"{folder_path}/{case_number}_{num}.png")
-
 if __name__=='__main__':
     parser = argparse.ArgumentParser(
                     prog = 'generateImages',
@@ -141,7 +141,7 @@ if __name__=='__main__':
     parser.add_argument('--image_size', help='image size used to train', type=int, required=False, default=512)
     parser.add_argument('--till_case', help='continue generating from case_number', type=int, required=False, default=1000000)
     parser.add_argument('--from_case', help='continue generating from case_number', type=int, required=False, default=0)
-    parser.add_argument('--num_samples', help='number of samples per prompt', type=int, required=False, default=1)
+    parser.add_argument('--num_samples', help='number of samples per prompt', type=int, required=False, default=1) # A PROMPT
     parser.add_argument('--ddim_steps', help='ddim steps of inference used to train', type=int, required=False, default=100)
     args = parser.parse_args()
     
