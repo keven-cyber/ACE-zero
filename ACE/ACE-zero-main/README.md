@@ -4,6 +4,7 @@
 </div>
 
 ## preparation
+```
 mkdir SD
 cd SD
 pip install huggingface_hub==0.25.2
@@ -13,7 +14,7 @@ cd ..
 mkdir clip-vit
 cd clip-vit
 huggingface-cli download --resume-download openai/clip-vit-large-patch14 --local-dir .
-
+```
 
 Existing methods eliminate unsafe content by perturbing attention matrices, but this often compromises the model's ability to generate normal content. In contrast, the ACE (Attention Constraint Editing) method constrains parameter changes to the null space of input knowledge, significantly reducing the impact on the model's general generative capabilities.
 
