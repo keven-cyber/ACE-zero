@@ -15,13 +15,13 @@ mkdir models
 pip install -r requirements.txt
 ```
 
-## Updated Reproducible Implementation (`repro/`)
+## Reference Implementation (`repro/`)
 
-For the exact implementation matching the paper's **cross-output nullspace projection** (Eq. 8–12), orthogonal target projection, intermediate curve evaluation (Figure 3), matched-erasure entity benchmark (Table 2), and unified gender debiasing benchmark (Table 3), please use the self-contained scripts under [`repro/`](repro/README.md):
+Self-contained single-GPU reference scripts implementing **cross-output nullspace projection** (Eq. 8–12), orthogonal target projection, and baseline comparisons (`UCE`, `RECE`, `CA`, `TIME`) are provided under [`repro/`](repro/README.md):
 
-- `repro/run_exp.py` — Table 1 & Figure 3 (`ace`, `uce`, `rece`, `ca`)
-- `repro/run_table2_fair.py` — Supplementary entity-erasure & object-retention comparison (`ace`, `uce`, `rece`)
-- `repro/run_table3.py` — Table 3 unified 5-profession gender debiasing (`ace`, `uce`, `time`)
+- `repro/run_exp.py` — Concept erasure & intermediate curve evaluation (`ace`, `uce`, `rece`, `ca`)
+- `repro/run_table2_fair.py` — Entity erasure & object retention comparison (`ace`, `uce`, `rece`)
+- `repro/run_table3.py` — Profession gender debiasing comparison (`ace`, `uce`, `time`)
 
 ### Legacy Scripts
 #### Erasing Artists, nudity, violence
