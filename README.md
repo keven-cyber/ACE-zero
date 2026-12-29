@@ -12,8 +12,8 @@ The code base is based on the `diffusers` package. To get started:
 git clone https://github.com/keven-cyber/ACE-zero.git
 cd ACE-zero
 mkdir models
-pip install -r requirements.txt
 ```
+Please install the dependencies for the reference scripts as listed in [`repro/README.md`](repro/README.md#dependencies).
 
 ## Reference Implementation (`repro/`)
 
