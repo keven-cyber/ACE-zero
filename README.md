@@ -20,7 +20,7 @@ pip install -r requirements.txt
 For the exact implementation matching the paper's **cross-output nullspace projection** (Eq. 8–12), orthogonal target projection, intermediate curve evaluation (Figure 3), matched-erasure entity benchmark (Table 2), and unified gender debiasing benchmark (Table 3), please use the self-contained scripts under [`repro/`](repro/README.md):
 
 - `repro/run_exp.py` — Table 1 & Figure 3 (`ace`, `uce`, `rece`, `ca`)
-- `repro/run_table2_fair.py` — Table 2 sequential `999`-entity erasure & 16-class erasure probe (`ace`, `uce`, `rece`)
+- `repro/run_table2_fair.py` — Supplementary entity-erasure & object-retention comparison (`ace`, `uce`, `rece`)
 - `repro/run_table3.py` — Table 3 unified 5-profession gender debiasing (`ace`, `uce`, `time`)
 
 ### Legacy Scripts

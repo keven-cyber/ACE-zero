@@ -32,8 +32,8 @@ python3 repro/run_exp.py \
 ```
 Supported methods: `--method {ace,uce,rece,ca}`.
 
-## 2. Table 2 Matched-Erasure Comparison (`run_table2_fair.py`)
-Sequential `999`-entity erasure with `8` retained classes (`200` images/class) and `16` erased probe classes (`50` images/class):
+## 2. Entity Erasure & Object Retention Comparison (`run_table2_fair.py`)
+Supplementary comparison script for object retention and entity erasure under matched settings (`ace`, `uce`, `rece`):
 ```bash
 # ACE
 python3 repro/run_table2_fair.py --job_name ace-t2fair-ace --method ace \
