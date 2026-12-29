@@ -31,17 +31,17 @@ python3 repro/run_exp.py \
   --nude_free_P --eval_ckpts 0,1,3,5,7
 ```
 
-## 2. Entity Erasure & Object Retention (`run_table2_fair.py`)
+## 2. Entity Erasure & Object Retention (`run_entity_eval.py`)
 Example comparison commands (`--method {ace,uce,rece}`):
 ```bash
-python3 repro/run_table2_fair.py --job_name ace-entity --method ace \
+python3 repro/run_entity_eval.py --job_name ace-entity --method ace \
   --alpha 1000.0 --energy_keep 0.97 --retain_weight 0.5 \
   --ortho_target --cross_out_P --cross_out_ek 0.85
 
-python3 repro/run_table2_fair.py --job_name rece-entity --method rece \
+python3 repro/run_entity_eval.py --job_name rece-entity --method rece \
   --uce_lamb 100000.0 --preserve_scale 10000.0 --retain_weight 0.5 --skip_orig
 
-python3 repro/run_table2_fair.py --job_name uce-entity --method uce \
+python3 repro/run_entity_eval.py --job_name uce-entity --method uce \
   --uce_lamb 40000.0 --preserve_scale 4000.0 --retain_weight 0.5 --skip_orig
 ```
 

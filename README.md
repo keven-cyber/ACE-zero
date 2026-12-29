@@ -20,7 +20,7 @@ pip install -r requirements.txt
 Self-contained single-GPU reference scripts implementing **cross-output nullspace projection** (Eq. 8–12), orthogonal target projection, and baseline comparisons (`UCE`, `RECE`, `CA`, `TIME`) are provided under [`repro/`](repro/README.md):
 
 - `repro/run_exp.py` — Concept erasure & intermediate curve evaluation (`ace`, `uce`, `rece`, `ca`)
-- `repro/run_table2_fair.py` — Entity erasure & object retention comparison (`ace`, `uce`, `rece`)
+- `repro/run_entity_eval.py` — Entity erasure & object retention comparison (`ace`, `uce`, `rece`)
 - `repro/run_table3.py` — Profession gender debiasing comparison (`ace`, `uce`, `time`)
 
 ### Legacy Scripts

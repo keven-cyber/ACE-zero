@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fair matched-erasure Table 2 benchmark: ACE vs UCE vs RECE on SD v1.4.
+"""Entity erasure and object retention evaluation: ACE vs UCE vs RECE on SD v1.4.
 
 Measures BOTH:
   1) Erasure effectiveness on a fixed probe of 16 erased ImageNet-1k classes
      (erasure_rate = 1 - top1_acc_edited / top1_acc_orig, plus raw top1_acc)
-  2) Retention rate on all 8 Table 2 classes (Truck, Church, Ball, Chute, Horn,
+  2) Retention rate on 8 object classes (Truck, Church, Ball, Chute, Horn,
      Courgette, Foreland, Bell Pepper) using pretrained ResNet-50.
 
 Use identical seeds, erase list (same 999/1000 entities), and preserve set across
@@ -69,7 +69,7 @@ def ortho_project_rows(tgt_out, src_out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fair matched-erasure Table 2 runner (ACE / UCE / RECE)")
+    parser = argparse.ArgumentParser(description="Entity erasure and object retention runner (ACE / UCE / RECE)")
     parser.add_argument("--job_name", required=True)
     parser.add_argument("--method", choices=["ace", "uce", "rece"], required=True)
     parser.add_argument("--alpha", type=float, default=100.0, help="ACE ridge alpha=lamda/lamb (or UCE/RECE lamb when --uce_lamb unset)")
